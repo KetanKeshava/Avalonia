@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls.Platform;
@@ -365,8 +366,10 @@ namespace Avalonia.FreeDesktop
     {
         // The item is active, is more important that the item will be shown in some way to the user.
         private const string StatusActive = "Active";
+        // Hosts store settings such as "hidden" by this id, so it must be the same in every session.
+        private static readonly string s_id =
+            Assembly.GetEntryAssembly()?.GetName().Name ?? Application.Current?.Name ?? "Avalonia";
         private string _category = "";
-        private string _id = "";
         private string _title = "";
         private ObjectPath _menu;
         private (int, int, byte[])[] _iconPixmap = [];
@@ -380,7 +383,7 @@ namespace Avalonia.FreeDesktop
         public event Action? ActivationDelegate;
 
         string IStatusNotifierItemProperties.Category => _category;
-        string IStatusNotifierItemProperties.Id => _id;
+        string IStatusNotifierItemProperties.Id => s_id;
         string IStatusNotifierItemProperties.Title => _title;
         string IStatusNotifierItemProperties.Status => StatusActive;
         int IStatusNotifierItemProperties.WindowId => 0;
@@ -435,7 +438,6 @@ namespace Avalonia.FreeDesktop
             if (text is null)
                 return;
 
-            _id = text;
             _category = "ApplicationStatus";
             _title = text;
             InvalidateAll();
